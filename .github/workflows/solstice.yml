@@ -2,8 +2,7 @@ name: Update Solstice Feed
 
 on:
   schedule:
-    # 00:10 Sydney time (UTC changes with daylight saving)
-    - cron: "10 13 * * *"
+    # Runs around midnight in NSW (00:10 AEST / 01:10 AEDT)
     - cron: "10 14 * * *"
   workflow_dispatch:
 
