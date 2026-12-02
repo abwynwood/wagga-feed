@@ -40,10 +40,12 @@ def main():
     now = ephem.now()
     today = datetime.now(TIMEZONE).date()
 
-    summer_previous = ephem.previous_summer_solstice(now)
-    summer_next = ephem.next_summer_solstice(now)
-    winter_previous = ephem.previous_winter_solstice(now)
-    winter_next = ephem.next_winter_solstice(now)
+    # PyEphem names solstices for the Northern Hemisphere; Wynwood is in
+    # the Southern Hemisphere, so December's winter_solstice is our summer.
+    summer_previous = ephem.previous_winter_solstice(now)
+    summer_next = ephem.next_winter_solstice(now)
+    winter_previous = ephem.previous_summer_solstice(now)
+    winter_next = ephem.next_summer_solstice(now)
 
     summer_date, summer_status = solstice_status(
         summer_previous, summer_next, today
