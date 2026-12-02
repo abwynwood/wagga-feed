@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a compact RSS feed showing the most recent/upcoming solstices for Wynwood."""
+"""Generate a compact RSS feed showing the nearest past/upcoming solstices for Wynwood."""
 from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -21,14 +21,18 @@ def solstice_status(previous_event, next_event, today):
     next_date = event_local_date(next_event)
 
     if previous_date == today or next_date == today:
-        return today, "Today"
+        event_date = today
+        return event_date, "Today"
 
-    if next_date > today:
-        days = (next_date - today).days
-        return next_date, f"In {days} days"
+    # Show whichever occurrence is closer: the one just passed or the next one.
+    # This means each solstice line naturally switches from "In X days" to
+    # "X days ago" after that solstice has occurred.
+    if (today - previous_date).days <= (next_date - today).days:
+        days = (today - previous_date).days
+        return previous_date, f"{days} days ago"
 
-    days = (today - previous_date).days
-    return previous_date, f"{days} days ago"
+    days = (next_date - today).days
+    return next_date, f"In {days} days"
 
 
 def format_line(emoji, name, event_date, status):
