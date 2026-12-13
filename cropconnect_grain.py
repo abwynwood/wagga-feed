@@ -77,8 +77,10 @@ def fetch_all_bids():
     skip = 0
     page_size = 500
     total = None
+    # Do not filter on sustainability flags at the API level. Requiring both
+    # flags was excluding valid bids (the two categories are separate).
+    # Fetch the public bid collection and apply the target filters locally.
     params_base = {
-        "$filter": "(BidSustainable eq true) and (BidNonSustainable eq true)",
         "$orderby": "Price desc, BidTypeDesc asc",
         "$top": str(page_size),
         "$inlinecount": "allpages",
@@ -336,11 +338,13 @@ def trend_for(target, value, history):
     ]
     return trend_7d, trend_30d
 
-def write_xml(target, output, trend, trend_30d, filename):
+def write_xml(target, output, trend, trend_30d, filename, data_note=""):
     now = datetime.now(timezone.utc)
+    # pubDate refreshes the RSS feed; data_note separately identifies when
+    # the displayed market price was actually verified.
     pub_date = format_datetime(now, usegmt=True)
     slug = normalise(target)
-    description = f'<big>{output}</big><br><small>{trend}</small><br><small><small>{trend_30d}</small></small>' if trend and trend_30d else (f"<big>{output}</big><br><small>{trend}</small>" if trend else f"<big>{output}</big>")
+    description = f'<big>{output}</big><br><small>{data_note}</small><br><small>{trend}</small><br><small><small>{trend_30d}</small></small>' if trend and trend_30d else (f'<big>{output}</big><br><small>{data_note}</small><br><small>{trend}</small>' if trend else (f'<big>{output}</big><br><small>{data_note}</small>' if data_note else f"<big>{output}</big>"))
     xml = f'''<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
@@ -375,13 +379,36 @@ def update(location, grade, filename):
         fallback = browser_fallback(season, site_map)
         if target in fallback:
             matched[target] = fallback[target]
-    value = matched.get(target)
-    output = f"${value:.2f}/t" if value is not None else "No bids"
     history = load_history()
-    trend, trend_30d = trend_for(target, value, history) if value is not None else ("", "")
-    save_history(history)
-    print(f"CropConnect snapshot: season={season}, target={target}, output={output}, trend={trend}")
-    write_xml(target, output, trend, trend_30d, filename)
+    value = matched.get(target)
+    data_note = ""
+    trend = ""
+    trend_30d = ""
+
+    if value is not None:
+        trend, trend_30d = trend_for(target, value, history)
+        data_note = "Price verified " + datetime.now(ZoneInfo("Australia/Sydney")).strftime("%-d %b %Y")
+        output = f"${value:.2f}/t"
+        save_history(history)
+    else:
+        # A missing match is not proof that the market has no bids. Keep the
+        # last genuinely observed price and show its original observation date.
+        entries = history.get(target, [])
+        last = entries[-1] if entries else None
+        if last:
+            try:
+                value = float(last["price"])
+                observed = datetime.fromisoformat(last["timestamp"])
+                local_observed = observed.astimezone(ZoneInfo("Australia/Sydney"))
+                data_note = "Last verified " + local_observed.strftime("%-d %b %Y")
+                output = f"${value:.2f}/t"
+            except (KeyError, TypeError, ValueError):
+                output = "No verified price"
+        else:
+            output = "No verified price"
+
+    print(f"CropConnect snapshot: season={season}, target={target}, output={output}, note={data_note}, trend={trend}")
+    write_xml(target, output, trend, trend_30d, filename, data_note)
     return output
 
 
