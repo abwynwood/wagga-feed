@@ -395,11 +395,9 @@ def main():
             f"Agora Griffith report is future-dated: report date {sale_date} "
             f"is {abs(age_days)} days ahead"
         )
-    if age_days > 14:
-        raise RuntimeError(
-            f"Agora Griffith report is too old to trust: report date {sale_date} "
-            f"is {age_days} days old (maximum allowed age is 14 days)"
-        )
+    # During the seasonal break, Agora may continue showing the last
+    # genuine sale indefinitely. Keep the existing feed and its original sale
+    # date until a newer report appears; do not fail just because it is old.
     if age_days >= 7:
         print(
             f"No newer Griffith sheep sale is published by Agora. Keeping the "
