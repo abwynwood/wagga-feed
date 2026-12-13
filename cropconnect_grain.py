@@ -344,7 +344,8 @@ def write_xml(target, output, trend, trend_30d, filename, data_note=""):
     # the displayed market price was actually verified.
     pub_date = format_datetime(now, usegmt=True)
     slug = normalise(target)
-    description = f'<big>{output}</big><br><small>{data_note}</small><br><small>{trend}</small><br><small><small>{trend_30d}</small></small>' if trend and trend_30d else (f'<big>{output}</big><br><small>{data_note}</small><br><small>{trend}</small>' if trend else (f'<big>{output}</big><br><small>{data_note}</small>' if data_note else f"<big>{output}</big>"))
+    verified_line = f'<span style="font-size:50%">{data_note}</span>' if data_note else ""
+    description = f'<big>{output}</big><br>{verified_line}<br><small>{trend}</small><br><small><small>{trend_30d}</small></small>' if trend and trend_30d else (f'<big>{output}</big><br>{verified_line}<br><small>{trend}</small>' if trend else (f'<big>{output}</big><br>{verified_line}' if data_note else f"<big>{output}</big>"))
     xml = f'''<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
