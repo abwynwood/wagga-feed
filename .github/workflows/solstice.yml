@@ -2,8 +2,8 @@ name: Update Solstice Feed
 
 on:
   schedule:
-    # Runs around midnight in NSW (00:10 AEST / 01:10 AEDT)
-    - cron: "10 14 * * *"
+    # Refresh hourly so Dakboard receives a fresh feed timestamp throughout the day.
+    - cron: "10 * * * *"
   workflow_dispatch:
 
 concurrency:
