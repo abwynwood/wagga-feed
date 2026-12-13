@@ -542,12 +542,9 @@ def main():
                 f"Forbes cattle report is future-dated: "
                 f"{report_date.strftime('%d %B %Y')} ({report_age_days} days from today)"
             )
-        if report_age_days > 14:
-            raise ValueError(
-                f"Forbes cattle report is too old to trust: "
-                f"{report_date.strftime('%d %B %Y')} ({report_age_days} days old; "
-                f"maximum allowed age is 14 days)"
-            )
+        # During the seasonal break, Agora may continue showing the last
+        # genuine sale indefinitely. Keep the existing feed and its original
+        # sale date until a newer report appears; do not fail just because it is old.
         if report_age_days > 7:
             print(
                 f"No newer Forbes cattle sale is published by Agora. "
