@@ -344,8 +344,16 @@ def write_xml(target, output, trend, trend_30d, filename, data_note=""):
     # the displayed market price was actually verified.
     pub_date = format_datetime(now, usegmt=True)
     slug = normalise(target)
-    verified_line = f'<span style="font-size:50%">{data_note}</span>' if data_note else ""
-    description = f'<big>{output}</big><br>{verified_line}<br><small>{trend}</small><br><small><small>{trend_30d}</small></small>' if trend and trend_30d else (f'<big>{output}</big><br>{verified_line}<br><small>{trend}</small>' if trend else (f'<big>{output}</big><br>{verified_line}' if data_note else f"<big>{output}</big>"))
+    # Keep the RSS description compact: tighter line-height and no empty
+    # placeholder line when a verified-price note or trend is unavailable.
+    description_lines = [f"<big>{output}</big>"]
+    if data_note:
+        description_lines.append(f'<span style="font-size:50%">{data_note}</span>')
+    if trend:
+        description_lines.append(f"<small>{trend}</small>")
+    if trend_30d:
+        description_lines.append(f"<small><small>{trend_30d}</small></small>")
+    description = '<div style="line-height:0.85">' + "<br>".join(description_lines) + "</div>"
     xml = f'''<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
