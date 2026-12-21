@@ -3,14 +3,14 @@
   <channel>
     <title> </title>
     <link>https://github.com/abwynwood/wagga-feed</link>
-    <description><![CDATA[<div style="width:100%;text-align:left;font-size:18px;line-height:1.5;">☀️ Summer solstice · 22 Dec · In 1 days<br>❄️ Winter solstice · 21 Jun · 183 days ago</div>]]></description>
+    <description><![CDATA[<div style="width:100%;text-align:left;font-size:18px;line-height:1.5;">☀️ Summer solstice · 22 Dec · Today<br>❄️ Winter solstice · 22 Jun · In 182 days</div>]]></description>
     <language>en-au</language>
     <item>
       <title> </title>
       <link>https://github.com/abwynwood/wagga-feed</link>
       <guid>solstices-wynwood-nsw</guid>
-      <pubDate>Mon, 21 Dec 2026 05:27:06 +0000</pubDate>
-      <description><![CDATA[<div style="width:100%;text-align:left;font-size:18px;line-height:1.5;">☀️ Summer solstice · 22 Dec · In 1 days<br>❄️ Winter solstice · 21 Jun · 183 days ago</div>]]></description>
+      <pubDate>Mon, 21 Dec 2026 15:00:05 +0000</pubDate>
+      <description><![CDATA[<div style="width:100%;text-align:left;font-size:18px;line-height:1.5;">☀️ Summer solstice · 22 Dec · Today<br>❄️ Winter solstice · 22 Jun · In 182 days</div>]]></description>
     </item>
   </channel>
 </rss>
